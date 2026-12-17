@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menuTask"
+        android:icon="@drawable/ic_task"
+        android:title="Công việc" />
+    <item
+        android:id="@+id/menuCalendar"
+        android:icon="@drawable/ic_calendar"
+        android:title="Lịch" />
+    <item
+        android:id="@+id/menuGroup"
+        android:icon="@drawable/ic_folder"
+        android:title="Nhóm việc" />
+</menu>
