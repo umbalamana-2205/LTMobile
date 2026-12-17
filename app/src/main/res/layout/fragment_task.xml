@@ -129,6 +129,8 @@
             android:layout_height="wrap_content"
             android:checkable="true"
             android:checked="true"
+            app:chipBackgroundColor="@color/chip_bg"
+            android:textColor="@color/navy"
             android:text="Tất cả" />
     </com.google.android.material.chip.ChipGroup>
 

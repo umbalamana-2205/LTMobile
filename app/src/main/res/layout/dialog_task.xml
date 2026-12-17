@@ -1,22 +1,37 @@
-<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tên công việc" />
-        <EditText android:id="@+id/edtTaskName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nhập tên" android:inputType="textCapSentences" android:singleLine="true"/>
-        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nhóm việc" />
-        <Spinner android:id="@+id/spTaskGroup" android:layout_width="match_parent" android:layout_height="48dp"/>
-        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mức độ ưu tiên" />
-        <Spinner android:id="@+id/spPriority" android:layout_width="match_parent" android:layout_height="48dp"/>
-        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ghi chú" />
-        <EditText android:id="@+id/edtTaskNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Ghi chú (không bắt buộc)" android:inputType="textMultiLine" android:minLines="2"/>
-        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ngày bắt đầu" />
-        <Button android:id="@+id/btnStartDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn ngày" android:textAllCaps="false" />
-        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ngày kết thúc" />
-        <Button android:id="@+id/btnEndDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn ngày" android:textAllCaps="false" />
-        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Giờ bắt đầu (không bắt buộc)" />
-        <Button android:id="@+id/btnStartTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn giờ" android:textAllCaps="false" />
-        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Giờ kết thúc (không bắt buộc)" />
-        <Button android:id="@+id/btnEndTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn giờ" android:textAllCaps="false" />
-        <Button android:id="@+id/btnClearTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bỏ giờ / Cả ngày" android:textAllCaps="false" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="12dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:text="Tên công việc" android:textColor="@color/navy" android:textSize="13sp"/>
+        <EditText android:id="@+id/edtTaskName" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:background="@drawable/bg_field" android:hint="Nhập tên công việc" android:textColor="@color/navy" android:textColorHint="@color/muted" android:inputType="textCapSentences" android:singleLine="true" android:textSize="15sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:text="Nhóm việc" android:textColor="@color/navy" android:textSize="13sp"/>
+        <Spinner android:id="@+id/spTaskGroup" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_field"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:text="Mức độ ưu tiên" android:textColor="@color/navy" android:textSize="13sp"/>
+        <RadioGroup android:id="@+id/rgPriority" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:checkedButton="@+id/rbMedium">
+            <RadioButton android:id="@+id/rbLow" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="Thấp" android:textColor="#247D74" android:textSize="13sp"/>
+            <RadioButton android:id="@+id/rbMedium" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="Vừa" android:textColor="#B08020" android:textSize="13sp"/>
+            <RadioButton android:id="@+id/rbHigh" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="Cao" android:textColor="#B64545" android:textSize="13sp"/>
+        </RadioGroup>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:text="Ngày bắt đầu" android:textColor="@color/navy" android:textSize="13sp"/>
+                <TextView android:id="@+id/btnStartDate" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_field" android:gravity="center_vertical" android:clickable="true" android:focusable="true" android:drawableStart="@drawable/ic_calendar" android:drawablePadding="6dp" android:text="Chọn ngày" android:textSize="13sp" android:textColor="@color/navy"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="6dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:text="Ngày kết thúc" android:textColor="@color/navy" android:textSize="13sp"/>
+                <TextView android:id="@+id/btnEndDate" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_field" android:gravity="center_vertical" android:clickable="true" android:focusable="true" android:drawableStart="@drawable/ic_calendar" android:drawablePadding="6dp" android:text="Chọn ngày" android:textSize="13sp" android:textColor="@color/navy"/>
+            </LinearLayout>
+        </LinearLayout>
+        <CheckBox android:id="@+id/chkAllDay" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Cả ngày" android:checked="true" android:textColor="@color/navy"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:text="Giờ bắt đầu" android:textColor="@color/navy" android:textSize="13sp"/>
+                <TextView android:id="@+id/btnStartTime" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_field" android:gravity="center_vertical" android:clickable="true" android:focusable="true" android:drawableStart="@drawable/ic_clock" android:drawablePadding="6dp" android:text="Chọn giờ" android:textSize="13sp" android:textColor="@color/navy"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="6dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:text="Giờ kết thúc" android:textColor="@color/navy" android:textSize="13sp"/>
+                <TextView android:id="@+id/btnEndTime" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_field" android:gravity="center_vertical" android:clickable="true" android:focusable="true" android:drawableStart="@drawable/ic_clock" android:drawablePadding="6dp" android:text="Chọn giờ" android:textSize="13sp" android:textColor="@color/navy"/>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:text="Ghi chú" android:textColor="@color/navy" android:textSize="13sp"/>
+        <EditText android:id="@+id/edtTaskNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:background="@drawable/bg_field" android:hint="Không bắt buộc" android:textColor="@color/navy" android:textColorHint="@color/muted" android:inputType="textMultiLine" android:minLines="2" android:gravity="top" android:textSize="15sp"/>
     </LinearLayout>
 </ScrollView>

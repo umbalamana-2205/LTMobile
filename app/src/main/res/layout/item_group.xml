@@ -1,0 +1,10 @@
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/cardGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" app:cardCornerRadius="12dp" app:cardElevation="1dp" app:cardBackgroundColor="@color/white">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="12dp">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:padding="8dp" android:background="@drawable/bg_field" android:contentDescription="Nhóm việc" app:srcCompat="@drawable/ic_folder" app:tint="@color/teal_main"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
+            <TextView android:id="@+id/tvGroupName" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/navy" android:textStyle="bold" android:textSize="16sp"/>
+            <TextView android:id="@+id/tvGroupNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/muted" android:textSize="13sp" android:maxLines="2" android:ellipsize="end"/>
+        </LinearLayout>
+        <ImageView android:id="@+id/imgGroupMore" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp" android:contentDescription="Thao tác nhóm" android:clickable="true" android:focusable="true" app:srcCompat="@drawable/ic_more"/>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

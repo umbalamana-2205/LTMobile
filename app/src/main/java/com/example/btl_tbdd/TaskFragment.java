@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.MenuItem;
+import androidx.core.content.ContextCompat;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -18,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Locale;
 
 public class TaskFragment extends Fragment {
@@ -29,6 +30,7 @@ public class TaskFragment extends Fragment {
     private ProgressBar pbProcess;
     private EditText edtSearch;
     private ChipGroup cgGroup;
+    private View fabAdd, tvSort;
     private int selectedGroup = -1;
     private int sortMode = 0;
 
@@ -38,7 +40,7 @@ public class TaskFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
         findViews(view);
-        addEvents(view);
+        addEvents();
     }
 
     @Override
@@ -56,32 +58,46 @@ public class TaskFragment extends Fragment {
         cgGroup = view.findViewById(R.id.cgGroup);
         RecyclerView rv = view.findViewById(R.id.rvTask);
         adapter = new TaskAdapter(new ArrayList<>());
-        actions = new TaskActions(requireContext(), this::reload);
+        actions = new TaskActions(requireContext(), new Runnable() {
+            @Override public void run() { reload(); }
+        });
+        fabAdd = view.findViewById(R.id.fabTaskAdd);
+        tvSort = view.findViewById(R.id.tvSort);
         adapter.setListener(actions);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         rv.setAdapter(adapter);
     }
 
-    private void addEvents(View view) {
-        view.findViewById(R.id.fabTaskAdd).setOnClickListener(v -> actions.showForm(null, DateUtils.homNay()));
-        view.findViewById(R.id.tvSort).setOnClickListener(v -> {
-            PopupMenu menu = new PopupMenu(requireContext(), v);
-            menu.getMenu().add(0,0,0,"Theo thời gian");
-            menu.getMenu().add(0,1,1,"Ưu tiên cao trước");
-            menu.getMenu().add(0,2,2,"Tên A–Z");
-            menu.getMenu().add(0,3,3,"Chưa hoàn thành trước");
-            menu.setOnMenuItemClickListener(item -> {
-                sortMode = item.getItemId();
-                applyFilter();
-                return true;
-            });
-            menu.show();
+    private void addEvents() {
+        fabAdd.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                actions.showForm(null, DateUtils.homNay());
+            }
+        });
+        tvSort.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showSortMenu(v); }
         });
         edtSearch.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
             public void onTextChanged(CharSequence s,int start,int before,int count) { applyFilter(); }
             public void afterTextChanged(Editable s) {}
         });
+    }
+
+    private void showSortMenu(View v) {
+        PopupMenu menu = new PopupMenu(requireContext(), v);
+        menu.getMenu().add(0,0,0,"Theo thời gian");
+        menu.getMenu().add(0,1,1,"Ưu tiên cao trước");
+        menu.getMenu().add(0,2,2,"Tên A–Z");
+        menu.getMenu().add(0,3,3,"Chưa hoàn thành trước");
+        menu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override public boolean onMenuItemClick(MenuItem item) {
+                sortMode = item.getItemId();
+                applyFilter();
+                return true;
+            }
+        });
+        menu.show();
     }
 
     private void reload() {
@@ -98,7 +114,8 @@ public class TaskFragment extends Fragment {
         int done = 0;
         for (CongViec cv : all) if (cv.getTrangThai() == 1) done++;
         tvCount.setText(done + " / " + all.size());
-        pbProcess.setProgress(all.isEmpty() ? 0 : done * 100 / all.size());
+        if (all.isEmpty()) pbProcess.setProgress(0);
+        else pbProcess.setProgress(done * 100 / all.size());
         applyFilter();
     }
 
@@ -116,9 +133,17 @@ public class TaskFragment extends Fragment {
         chip.setId(View.generateViewId());
         chip.setText(name);
         chip.setCheckable(true);
+        chip.setChipBackgroundColor(ContextCompat.getColorStateList(requireContext(), R.color.chip_bg));
+        chip.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy));
         cgGroup.addView(chip);
         chip.setChecked(id == selectedGroup);
-        chip.setOnClickListener(v -> { selectedGroup = id; chip.setChecked(true); applyFilter(); });
+        chip.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                selectedGroup = id;
+                chip.setChecked(true);
+                applyFilter();
+            }
+        });
     }
 
     private void applyFilter() {
@@ -128,10 +153,27 @@ public class TaskFragment extends Fragment {
             if ((selectedGroup == -1 || cv.getMaNhom() == selectedGroup) &&
                 cv.getTenCongViec().toLowerCase(Locale.ROOT).contains(q)) shown.add(cv);
         }
-        if (sortMode == 1) shown.sort(Comparator.comparingInt(CongViec::getMucDoUuTien).reversed());
-        else if (sortMode == 2) shown.sort(Comparator.comparing(CongViec::getTenCongViec, String.CASE_INSENSITIVE_ORDER));
-        else if (sortMode == 3) shown.sort(Comparator.comparingInt(CongViec::getTrangThai));
+        sortTasks(shown);
         adapter.setData(shown);
-        tvEmpty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
+        if (shown.isEmpty()) tvEmpty.setVisibility(View.VISIBLE);
+        else tvEmpty.setVisibility(View.GONE);
+    }
+    private void sortTasks(ArrayList<CongViec> list) {
+        if (sortMode == 0) return;
+        for (int i = 1; i < list.size(); i++) {
+            CongViec current = list.get(i);
+            int k = i - 1;
+            while (k >= 0 && comesBefore(current, list.get(k))) {
+                list.set(k + 1, list.get(k));
+                k--;
+            }
+            list.set(k + 1, current);
+        }
+    }
+
+    private boolean comesBefore(CongViec a, CongViec b) {
+        if (sortMode == 1) return a.getMucDoUuTien() > b.getMucDoUuTien();
+        if (sortMode == 2) return a.getTenCongViec().compareToIgnoreCase(b.getTenCongViec()) < 0;
+        return a.getTrangThai() < b.getTrangThai();
     }
 }

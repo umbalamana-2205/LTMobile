@@ -18,12 +18,12 @@
         android:orientation="horizontal"
         android:padding="12dp">
 
-        <CheckBox
+        <androidx.appcompat.widget.AppCompatCheckBox
             android:id="@+id/chkDone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="0"
-            android:buttonTint="#247D74"
+            app:buttonTint="@color/teal_main"
             android:checked="false" />
 
         <LinearLayout

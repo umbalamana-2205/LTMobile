@@ -58,23 +58,36 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         CongViec congViec = dsCongViec.get(position);
         holder.tvName.setText(congViec.getTenCongViec());
         holder.tvGroup.setText(congViec.getTenNhom());
-        // Bỏ listener cũ trước khi gán lại checkbox của item tái sử dụng.
         holder.chkDone.setOnCheckedChangeListener(null);
         holder.chkDone.setChecked(congViec.getTrangThai() == 1);
         int priority = congViec.getMucDoUuTien();
-        holder.tvPriority.setText(priority == 3 ? "Cao" : priority == 2 ? "Vừa" : "Thấp");
-        holder.tvPriority.setTextColor(Color.parseColor(priority == 3 ? "#B64545" : priority == 2 ? "#B08020" : "#247D74"));
-        // Chỉ xử lý khi người dùng thao tác, không ghi DB khi bind.
-        holder.chkDone.setOnClickListener(v -> {
-            boolean checked = holder.chkDone.isChecked();
-            if (listener != null && listener.onChecked(congViec, checked)) {
-                congViec.setTrangThai(checked ? 1 : 0);
-            } else {
-                holder.chkDone.setChecked(congViec.getTrangThai() == 1);
+        if (priority == 3) {
+            holder.tvPriority.setText("Cao");
+            holder.tvPriority.setTextColor(Color.parseColor("#B64545"));
+        } else if (priority == 2) {
+            holder.tvPriority.setText("Vừa");
+            holder.tvPriority.setTextColor(Color.parseColor("#B08020"));
+        } else {
+            holder.tvPriority.setText("Thấp");
+            holder.tvPriority.setTextColor(Color.parseColor("#247D74"));
+        }
+        holder.chkDone.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean checked = holder.chkDone.isChecked();
+                if (listener != null && listener.onChecked(congViec, checked)) {
+                    if (checked) congViec.setTrangThai(1);
+                    else congViec.setTrangThai(0);
+                } else {
+                    holder.chkDone.setChecked(congViec.getTrangThai() == 1);
+                }
             }
         });
-        holder.imgMore.setOnClickListener(v -> {
-            if (listener != null) listener.onMore(congViec, v);
+        holder.imgMore.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (listener != null) listener.onMore(congViec, v);
+            }
         });
     }
 

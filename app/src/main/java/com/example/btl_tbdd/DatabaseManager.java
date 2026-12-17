@@ -182,46 +182,4 @@ public class DatabaseManager {
         cursor.close();
         return dsCongViec;
     }
-
-    // Chỉ nạp khi CSDL chưa có nhóm; không ghi đè dữ liệu người dùng.
-    public boolean napDuLieuMau() {
-        database.beginTransaction();
-        try {
-            if (!layDanhSach().isEmpty()) return false;
-            String[] groups = {"Học tập", "Cá nhân", "Công việc"};
-            long[] ids = new long[3];
-            for (int i = 0; i < groups.length; i++) {
-                ContentValues g = new ContentValues();
-                g.put("TENNHOM", groups[i]);
-                g.put("MOTA", "Nhóm dữ liệu mẫu");
-                ids[i] = database.insert("NHOMVIEC", null, g);
-                if (ids[i] == -1) return false;
-            }
-            String[] titles = {"Ôn Java", "Làm bài Android", "Đọc tài liệu SQLite", "Mua đồ", "Gửi báo cáo",
-                    "Ôn bài cũ", "Dọn bàn học", "Học trên lớp", "Nộp bài tập", "Tập thể dục", "Họp nhóm", "Làm đồ án"};
-            int[] starts = {0,0,0,0,0,-2,-1,1,2,3,4,-1};
-            int[] ends = {0,0,0,0,0,-2,-1,1,2,3,4,2};
-            int[] groupIndex = {0,0,0,1,2,0,1,0,0,1,2,0};
-            for (int i = 0; i < titles.length; i++) {
-                ContentValues cv = new ContentValues();
-                cv.put("MANHOM", ids[groupIndex[i]]);
-                cv.put("TENCONGVIEC", titles[i]);
-                cv.put("GHICHU", "Dữ liệu mẫu");
-                cv.put("MUCDOUUTIEN", i % 3 + 1);
-                cv.put("TRANGTHAI", i == 0 || i == 5 ? 1 : 0);
-                long id = database.insert("CONGVIEC", null, cv);
-                if (id == -1) return false;
-                ContentValues tg = new ContentValues();
-                tg.put("MACONGVIEC", id);
-                tg.put("NGAYBATDAU", DateUtils.ngayCachHomNay(starts[i]));
-                tg.put("NGAYKETTHUC", DateUtils.ngayCachHomNay(ends[i]));
-                if (i == 7) { tg.put("GIOBATDAU", "07:00"); tg.put("GIOKETTHUC", "09:00"); }
-                if (database.insert("THOIGIAN", null, tg) == -1) return false;
-            }
-            database.setTransactionSuccessful();
-            return true;
-        } finally {
-            database.endTransaction();
-        }
-    }
 }
