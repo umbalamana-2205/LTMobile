@@ -4,9 +4,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
-
-import org.w3c.dom.CDATASection;
+import android.database.sqlite.SQLiteConstraintException;
 
 import java.util.ArrayList;
 
@@ -24,7 +22,7 @@ public class DatabaseManager {
         database = helper.getReadableDatabase();
      }
      public void close(){
-        database.close();
+        if (database != null && database.isOpen()) database.close();
      }
      public boolean themNhom(String tenNhom, String moTa){
          ContentValues content = new ContentValues();
@@ -38,13 +36,15 @@ public class DatabaseManager {
         ContentValues content = new ContentValues();
          content.put("TENNHOM", tenNhom);
          content.put("MOTA", moTa);
-         int result = database.update("NHOMVIEC", content, "MANHOM=?", new String[]{Integer.toString(maNhom)});
-         return result > 0;
+         try {
+             return database.update("NHOMVIEC", content, "MANHOM=?", new String[]{Integer.toString(maNhom)}) > 0;
+         } catch (SQLiteConstraintException e) { return false; }
      }
 
      public boolean xoaNhom(int maNhom){
-        int result = database.delete("NHOMVIEC", "MANHOM=?", new String[]{Integer.toString(maNhom)});
-        return result > 0;
+        try {
+            return database.delete("NHOMVIEC", "MANHOM=?", new String[]{Integer.toString(maNhom)}) > 0;
+        } catch (SQLiteConstraintException e) { return false; }
      }
 
      public ArrayList<NhomViec> layDanhSach(){
@@ -125,6 +125,7 @@ public class DatabaseManager {
             return result > 0;
     }
     public boolean capNhatTrangThai(int maCongViec, int trangThai){
+        if (trangThai != 0 && trangThai != 1) return false;
         ContentValues content = new ContentValues();
         content.put("TRANGTHAI", trangThai);
         int result = database.update("CONGVIEC", content, "MACONGVIEC=?", new String[]{Integer.toString(maCongViec)});
@@ -132,6 +133,14 @@ public class DatabaseManager {
     }
 
     public ArrayList<CongViec> layDanhSachCongViec(String ngay) {
+        return docCongViec("WHERE THOIGIAN.NGAYBATDAU <= ? AND THOIGIAN.NGAYKETTHUC >= ?", new String[]{ngay, ngay});
+    }
+
+    public ArrayList<CongViec> layCongViecTheoNhom(int maNhom) {
+        return docCongViec("WHERE CONGVIEC.MANHOM=?", new String[]{Integer.toString(maNhom)});
+    }
+
+    private ArrayList<CongViec> docCongViec(String dieuKien, String[] args) {
         ArrayList<CongViec> dsCongViec = new ArrayList<>();
 
         String sql = "SELECT CONGVIEC.*, NHOMVIEC.TENNHOM, " +
@@ -140,9 +149,9 @@ public class DatabaseManager {
                 "FROM CONGVIEC " +
                 "INNER JOIN THOIGIAN ON CONGVIEC.MACONGVIEC = THOIGIAN.MACONGVIEC " +
                 "INNER JOIN NHOMVIEC ON CONGVIEC.MANHOM = NHOMVIEC.MANHOM " +
-                "WHERE NGAYBATDAU <= ? AND NGAYKETTHUC >= ?";
+                dieuKien + " ORDER BY THOIGIAN.NGAYBATDAU, THOIGIAN.GIOBATDAU, CONGVIEC.MACONGVIEC";
 
-        Cursor cursor = database.rawQuery(sql, new String[]{ngay, ngay});
+        Cursor cursor = database.rawQuery(sql, args);
 
         if (cursor.moveToFirst()) {
             do {
@@ -172,5 +181,47 @@ public class DatabaseManager {
 
         cursor.close();
         return dsCongViec;
+    }
+
+    // Chỉ nạp khi CSDL chưa có nhóm; không ghi đè dữ liệu người dùng.
+    public boolean napDuLieuMau() {
+        database.beginTransaction();
+        try {
+            if (!layDanhSach().isEmpty()) return false;
+            String[] groups = {"Học tập", "Cá nhân", "Công việc"};
+            long[] ids = new long[3];
+            for (int i = 0; i < groups.length; i++) {
+                ContentValues g = new ContentValues();
+                g.put("TENNHOM", groups[i]);
+                g.put("MOTA", "Nhóm dữ liệu mẫu");
+                ids[i] = database.insert("NHOMVIEC", null, g);
+                if (ids[i] == -1) return false;
+            }
+            String[] titles = {"Ôn Java", "Làm bài Android", "Đọc tài liệu SQLite", "Mua đồ", "Gửi báo cáo",
+                    "Ôn bài cũ", "Dọn bàn học", "Học trên lớp", "Nộp bài tập", "Tập thể dục", "Họp nhóm", "Làm đồ án"};
+            int[] starts = {0,0,0,0,0,-2,-1,1,2,3,4,-1};
+            int[] ends = {0,0,0,0,0,-2,-1,1,2,3,4,2};
+            int[] groupIndex = {0,0,0,1,2,0,1,0,0,1,2,0};
+            for (int i = 0; i < titles.length; i++) {
+                ContentValues cv = new ContentValues();
+                cv.put("MANHOM", ids[groupIndex[i]]);
+                cv.put("TENCONGVIEC", titles[i]);
+                cv.put("GHICHU", "Dữ liệu mẫu");
+                cv.put("MUCDOUUTIEN", i % 3 + 1);
+                cv.put("TRANGTHAI", i == 0 || i == 5 ? 1 : 0);
+                long id = database.insert("CONGVIEC", null, cv);
+                if (id == -1) return false;
+                ContentValues tg = new ContentValues();
+                tg.put("MACONGVIEC", id);
+                tg.put("NGAYBATDAU", DateUtils.ngayCachHomNay(starts[i]));
+                tg.put("NGAYKETTHUC", DateUtils.ngayCachHomNay(ends[i]));
+                if (i == 7) { tg.put("GIOBATDAU", "07:00"); tg.put("GIOKETTHUC", "09:00"); }
+                if (database.insert("THOIGIAN", null, tg) == -1) return false;
+            }
+            database.setTransactionSuccessful();
+            return true;
+        } finally {
+            database.endTransaction();
+        }
     }
 }

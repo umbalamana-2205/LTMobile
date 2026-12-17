@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".GroupFragment">
-
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
-
-</FrameLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="#F6F8FA">
+    <TextView android:id="@+id/tvGroupTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nhóm việc" android:textSize="26sp" android:textStyle="bold" android:textColor="#17365D"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/btnAddGroup" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Thêm nhóm" android:textAllCaps="false" android:layout_weight="1"/>
+        <Button android:id="@+id/btnSample" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Nạp dữ liệu mẫu" android:textAllCaps="false" android:layout_weight="1"/>
+    </LinearLayout>
+    <ListView android:id="@+id/lvGroup" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:choiceMode="singleChoice" android:background="#FFFFFF"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/btnEditGroup" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Sửa nhóm" android:textAllCaps="false" android:layout_weight="1"/>
+        <Button android:id="@+id/btnDeleteGroup" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Xóa nhóm" android:textAllCaps="false" android:layout_weight="1"/>
+    </LinearLayout>
+    <TextView android:id="@+id/tvSelectedGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Công việc theo nhóm" android:textSize="18sp" android:textStyle="bold" android:textColor="#17365D" android:paddingTop="8dp" android:paddingBottom="8dp"/>
+    <TextView android:id="@+id/tvEmptyGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chưa có công việc trong nhóm." android:textColor="#71858D" android:gravity="center" android:padding="8dp"/>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvGroupTasks" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"/>
+</LinearLayout>

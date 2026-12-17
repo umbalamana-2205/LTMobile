@@ -51,12 +51,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <com.google.android.material.chip.ChipGroup
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
-
-            </com.google.android.material.chip.ChipGroup>
-
             <TextView
                 android:id="@+id/tvProcess"
                 android:layout_width="match_parent"
@@ -68,7 +62,7 @@
                 android:id="@+id/tvCount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="2 / 5"
+                android:text="0 / 0"
                 android:textColor="#FFFFFF"
                 android:textSize="28sp"
                 android:textStyle="bold" />
@@ -89,7 +83,7 @@
                 android:layout_marginTop="12dp"
                 android:indeterminate="false"
                 android:max="100"
-                android:progress="40"
+                android:progress="0"
                 android:progressBackgroundTint="#6BAEA5"
                 android:progressTint="#FFFFFF" />
 
@@ -110,12 +104,12 @@
         android:paddingEnd="12dp"
         android:singleLine="true"
         android:textColor="#17365D"
-        android:textColorHint="	#71858D"
+        android:textColorHint="#71858D"
         android:textSize="14sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/cardProcess"
-        tools:paddingStart="12dp" />
+        android:paddingStart="12dp" />
 
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/cgGroup"
@@ -126,7 +120,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/edtSearch"
         app:selectionRequired="true"
-        app:singleLine="true"
+        app:singleLine="false"
         app:singleSelection="true">
 
         <com.google.android.material.chip.Chip
@@ -143,7 +137,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Danh sách công việc"
+        android:text="Danh sách hôm nay"
         android:textColor="#17365D"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -179,4 +173,24 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvSort" />
 
+
+    <TextView
+        android:id="@+id/tvEmptyTask"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:text="Chưa có công việc phù hợp."
+        android:textColor="#71858D" android:gravity="center"
+        android:padding="20dp"
+        app:layout_constraintTop_toTopOf="@id/rvTask"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabTaskAdd"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:contentDescription="Thêm công việc"
+        app:backgroundTint="#247D74"
+        app:tint="#FFFFFF"
+        app:srcCompat="@android:drawable/ic_input_add"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

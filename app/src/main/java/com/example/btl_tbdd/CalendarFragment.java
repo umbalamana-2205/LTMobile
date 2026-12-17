@@ -1,64 +1,68 @@
 package com.example.btl_tbdd;
 
+import android.app.DatePickerDialog;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.database.sqlite.SQLiteException;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import java.util.ArrayList;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link CalendarFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class CalendarFragment extends Fragment {
+    private String ngay = DateUtils.homNay();
+    private TaskAdapter adapter;
+    private TextView txtDate, empty;
+    private TaskActions actions;
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public CalendarFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment CalendarFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static CalendarFragment newInstance(String param1, String param2) {
-        CalendarFragment fragment = new CalendarFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
+    public CalendarFragment() { super(R.layout.fragment_calendar); }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view,state);
+        if (state != null) ngay = state.getString("ngay", DateUtils.homNay());
+        txtDate = view.findViewById(R.id.txtDate);
+        empty = view.findViewById(R.id.tvEmptyCalendar);
+        RecyclerView rv = view.findViewById(R.id.rvCalendar);
+        adapter = new TaskAdapter(new ArrayList<>());
+        actions = new TaskActions(requireContext(), this::reload);
+        adapter.setListener(actions);
+        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rv.setAdapter(adapter);
+        view.findViewById(R.id.cardDate).setOnClickListener(v -> pickDate());
+        view.findViewById(R.id.btnToday).setOnClickListener(v -> { ngay = DateUtils.homNay(); reload(); });
+        view.findViewById(R.id.fabAdd).setOnClickListener(v -> actions.showForm(null, ngay));
     }
 
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_calendar, container, false);
+    @Override public void onResume() { super.onResume(); if (adapter != null) reload(); }
+
+    @Override public void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("ngay",ngay);
+    }
+
+    private void pickDate() {
+        String[] p = ngay.split("-");
+        new DatePickerDialog(requireContext(), (picker,y,m,d) -> {
+            ngay = DateUtils.dinhDang(y,m,d);
+            reload();
+        }, Integer.parseInt(p[0]),Integer.parseInt(p[1])-1,Integer.parseInt(p[2])).show();
+    }
+
+    private void reload() {
+        txtDate.setText(DateUtils.hienThi(ngay));
+        DatabaseManager db = new DatabaseManager(requireContext());
+        try {
+            db.openToRead();
+            ArrayList<CongViec> list = db.layDanhSachCongViec(ngay);
+            adapter.setData(list);
+            empty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+        } catch (SQLiteException e) {
+            Toast.makeText(requireContext(),"Không thể đọc lịch",Toast.LENGTH_SHORT).show();
+        } finally { db.close(); }
     }
 }

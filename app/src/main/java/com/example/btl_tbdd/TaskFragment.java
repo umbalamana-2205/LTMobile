@@ -1,62 +1,137 @@
 package com.example.btl_tbdd;
 
 import android.os.Bundle;
-import androidx.fragment.app.Fragment;
-import android.view.LayoutInflater;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.database.sqlite.SQLiteException;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.PopupMenu;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Locale;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link TaskFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class TaskFragment extends Fragment {
+    private ArrayList<CongViec> all = new ArrayList<>();
+    private TaskAdapter adapter;
+    private TaskActions actions;
+    private TextView tvDate, tvCount, tvEmpty;
+    private ProgressBar pbProcess;
+    private EditText edtSearch;
+    private ChipGroup cgGroup;
+    private int selectedGroup = -1;
+    private int sortMode = 0;
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+    public TaskFragment() { super(R.layout.fragment_task); }
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment TaskFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static TaskFragment newInstance(String param1, String param2) {
-        TaskFragment fragment = new TaskFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    public TaskFragment() {
-        // Required empty public constructor
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state);
+        findViews(view);
+        addEvents(view);
     }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
+    public void onResume() {
+        super.onResume();
+        if (adapter != null) reload();
+    }
+
+    private void findViews(View view) {
+        tvDate = view.findViewById(R.id.tvDate);
+        tvCount = view.findViewById(R.id.tvCount);
+        tvEmpty = view.findViewById(R.id.tvEmptyTask);
+        pbProcess = view.findViewById(R.id.pbProcess);
+        edtSearch = view.findViewById(R.id.edtSearch);
+        cgGroup = view.findViewById(R.id.cgGroup);
+        RecyclerView rv = view.findViewById(R.id.rvTask);
+        adapter = new TaskAdapter(new ArrayList<>());
+        actions = new TaskActions(requireContext(), this::reload);
+        adapter.setListener(actions);
+        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rv.setAdapter(adapter);
+    }
+
+    private void addEvents(View view) {
+        view.findViewById(R.id.fabTaskAdd).setOnClickListener(v -> actions.showForm(null, DateUtils.homNay()));
+        view.findViewById(R.id.tvSort).setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(requireContext(), v);
+            menu.getMenu().add(0,0,0,"Theo thời gian");
+            menu.getMenu().add(0,1,1,"Ưu tiên cao trước");
+            menu.getMenu().add(0,2,2,"Tên A–Z");
+            menu.getMenu().add(0,3,3,"Chưa hoàn thành trước");
+            menu.setOnMenuItemClickListener(item -> {
+                sortMode = item.getItemId();
+                applyFilter();
+                return true;
+            });
+            menu.show();
+        });
+        edtSearch.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+            public void onTextChanged(CharSequence s,int start,int before,int count) { applyFilter(); }
+            public void afterTextChanged(Editable s) {}
+        });
+    }
+
+    private void reload() {
+        tvDate.setText("Hôm nay, " + DateUtils.hienThi(DateUtils.homNay()));
+        DatabaseManager db = new DatabaseManager(requireContext());
+        try {
+            db.openToRead();
+            all = db.layDanhSachCongViec(DateUtils.homNay());
+            buildChips(db.layDanhSach());
+        } catch (SQLiteException e) {
+            Toast.makeText(requireContext(),"Không thể đọc dữ liệu",Toast.LENGTH_SHORT).show();
+            return;
+        } finally { db.close(); }
+        int done = 0;
+        for (CongViec cv : all) if (cv.getTrangThai() == 1) done++;
+        tvCount.setText(done + " / " + all.size());
+        pbProcess.setProgress(all.isEmpty() ? 0 : done * 100 / all.size());
+        applyFilter();
+    }
+
+    private void buildChips(ArrayList<NhomViec> groups) {
+        boolean exists = false;
+        for (NhomViec g : groups) if (g.getMaNhom() == selectedGroup) exists = true;
+        if (!exists) selectedGroup = -1;
+        cgGroup.removeAllViews();
+        addChip("Tất cả", -1);
+        for (NhomViec g : groups) addChip(g.getTenNhom(), g.getMaNhom());
+    }
+
+    private void addChip(String name, int id) {
+        Chip chip = new Chip(requireContext());
+        chip.setId(View.generateViewId());
+        chip.setText(name);
+        chip.setCheckable(true);
+        cgGroup.addView(chip);
+        chip.setChecked(id == selectedGroup);
+        chip.setOnClickListener(v -> { selectedGroup = id; chip.setChecked(true); applyFilter(); });
+    }
+
+    private void applyFilter() {
+        String q = edtSearch.getText().toString().trim().toLowerCase(Locale.ROOT);
+        ArrayList<CongViec> shown = new ArrayList<>();
+        for (CongViec cv : all) {
+            if ((selectedGroup == -1 || cv.getMaNhom() == selectedGroup) &&
+                cv.getTenCongViec().toLowerCase(Locale.ROOT).contains(q)) shown.add(cv);
         }
-    }
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_task, container, false);
+        if (sortMode == 1) shown.sort(Comparator.comparingInt(CongViec::getMucDoUuTien).reversed());
+        else if (sortMode == 2) shown.sort(Comparator.comparing(CongViec::getTenCongViec, String.CASE_INSENSITIVE_ORDER));
+        else if (sortMode == 3) shown.sort(Comparator.comparingInt(CongViec::getTrangThai));
+        adapter.setData(shown);
+        tvEmpty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }
